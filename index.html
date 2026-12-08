@@ -1,0 +1,458 @@
+<!doctype html>
+<!--
+  【著作權聲明】
+  AI 協作力五級檢測 — 10 題情境題，作答完立即判定使用 AI 的級數（Lv1 查詢者～Lv5 團隊指揮官）並給升級建議
+  Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
+  本網頁之程式碼、版面、級數架構與題目設計著作權屬詹宗龍所有，僅供非營利之教育教學使用。
+  未經著作權人書面授權，不得重製、改作、散布或修改本網頁之全部或一部分。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="詹宗龍（臺中明道中學）">
+<meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
+<title>AI 協作力五級檢測</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23FFD400'/%3E%3Cpath d='M10 52h12V40h12V28h12V16h8v36z' fill='%23111'/%3E%3C/svg%3E">
+<style>
+:root{--k:#111111;--y:#FFD400;--w:#FFFFFF;--g1:#2A2A2A;--g2:#F5F5F5;--ok:#1E9E4A;
+  --f:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--f);background:var(--k);color:var(--w);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{font-family:inherit;white-space:nowrap}
+header{display:flex;align-items:center;gap:12px;padding:8px clamp(12px,1.6vw,28px);background:var(--k);border-bottom:3px solid var(--y)}
+header h1{margin:0;font-size:clamp(18px,2.6vw,28px);letter-spacing:.04em;white-space:nowrap}
+header h1 b{color:var(--y)}
+header p{margin:0;font-size:14px;color:#bbb;white-space:nowrap}
+main{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:clamp(8px,2vh,28px) clamp(10px,3vw,48px)}
+.scr{width:min(1100px,100%);margin-block:auto;flex:0 0 auto}
+.scr[hidden]{display:none}
+
+/* ===== 首頁 ===== */
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}
+.intro h2{font-size:clamp(30px,5vw,60px);line-height:1.15;margin:0 0 .3em}
+.intro h2 mark{background:var(--y);color:var(--k);padding:0 .15em;border-radius:6px}
+.intro .lead{font-size:clamp(16px,1.6vw,20px);line-height:1.7;color:#ddd;margin:0 0 1.2em}
+.intro .lead b{color:var(--y)}
+.big{display:inline-flex;align-items:center;gap:.5em;background:var(--y);color:var(--k);border:0;border-radius:14px;
+  font-size:clamp(18px,2vw,24px);font-weight:900;padding:.7em 1.6em;cursor:pointer;box-shadow:0 6px 0 #b39500;transition:transform .1s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b39500}
+.ghost{background:transparent;color:var(--w);border:2px solid #555;border-radius:12px;font-size:16px;font-weight:700;padding:.55em 1.1em;cursor:pointer}
+.ghost:hover{border-color:var(--y);color:var(--y)}
+.note{font-size:14px;color:#999;margin-top:1em}
+
+/* 階梯 */
+.stairs{display:flex;flex-direction:column-reverse;gap:6px}
+.st{display:flex;align-items:center;gap:10px;background:var(--g1);border-radius:10px;padding:8px 12px;border-left:6px solid #444;transition:all .3s}
+.st .lv{flex:0 0 auto;background:var(--y);color:var(--k);font-weight:900;border-radius:999px;padding:2px 10px;font-size:15px}
+.st .t{font-weight:700;font-size:clamp(14px,1.4vw,17px)}
+.st .u{font-size:12px;color:#aaa;margin-left:auto;text-align:right}
+.st .t{white-space:nowrap}
+.st:nth-child(1){margin:0 20% 0 0}.st:nth-child(2){margin:0 15% 0 5%}.st:nth-child(3){margin:0 10% 0 10%}
+.st:nth-child(4){margin:0 5% 0 15%}.st:nth-child(5){margin:0 0 0 20%}
+@media(max-width:1180px){.st .u{display:none}}
+.st.me{background:var(--y);color:var(--k);border-left-color:var(--k);transform:scale(1.04);box-shadow:0 0 0 3px var(--w)}
+.st.me .lv{background:var(--k);color:var(--y)}.st.me .u{color:#333}
+.st.pass{border-left-color:var(--y)}
+
+/* ===== 作答 ===== */
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:clamp(10px,2vh,22px)}
+.prog{flex:1;height:10px;background:var(--g1);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+.cnt{font-weight:900;color:var(--y);font-size:18px;white-space:nowrap}
+.qcard{background:var(--w);color:var(--k);border-radius:18px;padding:clamp(16px,3vh,32px) clamp(16px,3vw,40px)}
+.qtag{display:inline-block;background:var(--k);color:var(--y);font-weight:700;font-size:14px;border-radius:8px;padding:3px 10px;margin-bottom:.5em}
+.qt{font-size:clamp(20px,2.6vw,32px);font-weight:900;margin:0 0 clamp(10px,2vh,22px);line-height:1.35}
+.opts{display:grid;gap:clamp(6px,1.2vh,12px)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;background:var(--g2);color:var(--k);border:2px solid transparent;
+  border-radius:12px;padding:clamp(8px,1.5vh,14px) 14px;font-size:clamp(15px,1.6vw,19px);line-height:1.45;cursor:pointer;transition:all .12s}
+.opt:hover{border-color:var(--k)}
+.opt .k{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--k);color:var(--y);display:grid;place-items:center;font-weight:900;font-size:15px}
+.opt.sel{background:var(--y);border-color:var(--k);font-weight:700}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:clamp(10px,2vh,20px)}
+.nav .hint{font-size:13px;color:#888}
+
+/* ===== 結果 ===== */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.badge{background:var(--y);color:var(--k);border-radius:20px;padding:clamp(16px,3vh,28px);text-align:center}
+.badge .s{font-size:18px;font-weight:700}
+.badge .n{font-size:clamp(56px,min(10vw,13vh),120px);font-weight:900;line-height:1;letter-spacing:-.02em}
+.badge .t{font-size:clamp(20px,2.4vw,28px);font-weight:900;margin-top:.2em}
+.badge .q{font-size:15px;margin-top:.6em;line-height:1.6}
+.box{background:var(--g1);border-radius:14px;padding:14px 18px;margin-top:12px;line-height:1.7}
+.box h3{margin:0 0 .3em;color:var(--y);font-size:18px}
+.box p{margin:0}
+.dist{display:grid;gap:6px;margin-top:6px}
+.dr{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:8px;font-size:14px}
+.dr .b{height:16px;background:#3a3a3a;border-radius:4px;overflow:hidden}
+.dr .b i{display:block;height:100%;background:var(--y)}
+.dr .c{text-align:right;color:#ccc}
+.three{margin-top:12px;background:var(--w);color:var(--k);border-radius:14px;padding:14px 18px}
+.three h3{margin:0 0 .4em;font-size:18px}
+.three .lead2{margin:0 0 .5em;font-size:clamp(14px,1.4vw,16px);line-height:1.6;color:#333;overflow-wrap:anywhere}
+.three ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:s}
+.three li{display:flex;gap:10px;align-items:flex-start;background:var(--g2);border-radius:8px;padding:7px 10px;font-size:clamp(14px,1.5vw,17px);line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.three li::before{counter-increment:s;content:counter(s);flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--k);color:var(--y);display:grid;place-items:center;font-weight:900;font-size:13px;margin-top:1px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.acts button{flex:0 0 auto}
+.acts .big{font-size:18px;padding:.55em 1.2em}
+#dlg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg[hidden]{display:none}
+.dlgin{background:var(--w);color:var(--k);border-radius:16px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 18px;background:var(--k);color:var(--y);font-size:18px}
+#dlgx{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:8px}
+#dlgx:hover{background:rgba(255,255,255,.18)}
+#detail{margin:0;padding:12px 18px 16px 2.6em;overflow:auto;line-height:1.7;font-size:15px;overflow-wrap:anywhere}
+#detail li{margin-bottom:6px}
+#detail span{background:var(--y);font-weight:700;padding:0 6px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:var(--y);color:var(--k);font-weight:700;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+
+footer{text-align:right;font-size:12px;color:#888;padding:6px clamp(12px,1.6vw,28px)}
+
+@media(max-width:820px) and (orientation:portrait),(max-width:560px){
+  .intro,.res{grid-template-columns:1fr}
+  .st .u{display:none}
+  .st{padding:6px 10px}.st .t{font-size:min(15px,3.4vw)}.st{gap:6px}
+  .st.me{transform:none}
+  .res{gap:10px}
+  .res>div{display:contents}
+  .badge{order:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:12px 16px}
+  .badge .s{grid-column:1/-1;font-size:14px}
+  .badge .n{grid-row:2/4;font-size:clamp(46px,15vw,72px)}
+  .badge .t{margin:0;font-size:clamp(18px,5.4vw,22px)}
+  .badge .q{margin-top:2px;font-size:13px;line-height:1.5}
+  #stairs1{order:2;flex-direction:row;gap:4px}
+  #stairs1 .st{flex:1 1 0;min-width:0;margin:0;justify-content:center;padding:5px 2px;border-left:0;border-bottom:4px solid #444;box-shadow:none}
+  #stairs1 .st .t{display:none}
+  #stairs1 .st .lv{padding:1px 6px;font-size:13px}
+  #stairs1 .st.pass{border-bottom-color:var(--y)}
+  #stairs1 .st.me{box-shadow:0 0 0 2px var(--w)}
+  .three{order:3;margin-top:0;padding:12px 14px}
+  .acts{order:4;margin-top:0}
+  .res .box{order:5;margin-top:0;padding:10px 14px}
+  .box h3{font-size:15px}
+  .dr{font-size:13px;grid-template-columns:38px 1fr 40px}.dr .b{height:10px}.dist{gap:3px}
+}
+@media(max-width:400px){
+  .big{font-size:17px;padding:.6em 1.1em}.ghost{font-size:14px;padding:.5em .8em}
+  .opt .k{width:26px;height:26px;font-size:13px}
+}
+@media print{header,footer,.acts,.toast,#dlg{display:none!important}body{background:#fff;color:#111;height:auto;overflow:visible}main{overflow:visible}.scr{zoom:1!important}.box{background:#f2f2f2;color:#111}}
+</style>
+<style>/*TBTNS*/
+/* 標配3鈕（房子、全螢幕、QR code）：只放圖示、無外框 */
+.tbtns{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;line-height:1}
+.tbtns.float{position:fixed;top:8px;right:8px;z-index:2147483645;background:rgba(17,17,17,.85);border-radius:10px;padding:2px}
+.tbtns button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;background:transparent;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:400;-webkit-tap-highlight-color:transparent}
+.tbtns .qi{width:24px;height:24px;color:currentColor}
+.tbtns button:hover,.tbtns button:focus-visible{background:rgba(255,255,255,.18);outline:none}
+#tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
+@media(max-width:700px){header .in,header{flex-wrap:wrap}header h1{flex:1 1 0;min-width:0;white-space:nowrap;font-size:min(28px,calc((100vw - 2*clamp(12px,1.6vw,28px) - 150px) / 10.5))}header p{order:3;flex-basis:100%;min-width:0;white-space:nowrap;font-size:min(14px,calc((100vw - 2*clamp(12px,1.6vw,28px)) / 22.5))}}
+#tqrfull{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;box-sizing:border-box;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+#tqrfull[hidden]{display:none}
+#tqrfull .qrimg{width:min(96vw,calc(100vh - 64px));aspect-ratio:1}
+#tqrfull .qrimg svg{display:block;width:100%;height:100%}
+#tqrfull .qrft{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+#tqrfull .qrh{grid-column:2;font-size:clamp(12px,1.8vh,18px);color:#777;white-space:nowrap}
+#tqrfull .qrc{grid-column:3;justify-self:end;text-align:right;font-size:clamp(11px,1.5vh,14px);color:#888;line-height:1.5;white-space:nowrap}
+@media print{.tbtns,#tqrfull{display:none!important}}
+/*/TBTNS*/</style>
+</head>
+<body>
+<header>
+  <h1><b>AI</b> 協作力五級檢測</h1>
+  <p>10 題情境題・看見你使用 AI 的級數</p>
+<!--TBTNS--><div class="tbtns"><button type="button" id="tqrh" title="宗龍的台語課網站" aria-label="宗龍的台語課網站" onclick="window.open('https://sites.google.com/ms.mingdao.edu.tw/tsiam','_blank','noopener')"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button><button type="button" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button><button type="button" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button></div><!--/TBTNS-->
+</header>
+
+<main>
+  <!-- 首頁 -->
+  <section class="scr" id="s0">
+    <div class="intro">
+      <div>
+        <h2>測一測你的<br><mark>AI 協作力</mark></h2>
+        <p class="lead">從「問一句、答一句」到「指揮一支 AI 團隊」，<br>
+          使用 AI 的方式可以分成<b>五個級數</b>。<br>回答 10 題情境題，立即看到你的級數與<b>升級建議</b>。</p>
+        <button class="big" id="go">開始檢測 ▶</button>
+        <p class="note">約 3 分鐘・請依「平常真正的做法」作答・資料只留在你的瀏覽器</p>
+      </div>
+      <div class="stairs" id="stairs0"></div>
+    </div>
+  </section>
+
+  <!-- 作答 -->
+  <section class="scr" id="s1" hidden>
+    <div class="bar"><div class="prog"><i id="pg"></i></div><span class="cnt" id="cnt">1 / 10</span></div>
+    <div class="qcard">
+      <span class="qtag" id="qtag"></span>
+      <p class="qt" id="qt"></p>
+      <div class="opts" id="opts"></div>
+      <div class="nav">
+        <button class="ghost" id="prev" style="color:#111;border-color:#ccc">◀ 上一題</button>
+        <span class="hint">可按鍵盤 1～5 作答</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="scr" id="s2" hidden>
+    <div class="res">
+      <div>
+        <div class="badge">
+          <div class="s">你現在的 AI 級數</div>
+          <div class="n" id="rn">Lv3</div>
+          <div class="t" id="rt"></div>
+          <div class="q" id="rq"></div>
+        </div>
+        <div class="box"><h3>你的作答分布</h3><div class="dist" id="dist"></div></div>
+      </div>
+      <div>
+        <div class="stairs" id="stairs1"></div>
+        <div class="three">
+          <h3>⬆ 升級建議</h3>
+          <p class="lead2" id="rup"></p>
+          <ol id="steps"></ol>
+        </div>
+        <div class="acts">
+          <button class="big" id="again">↻ 重新檢測</button>
+          <button class="ghost" id="det">每題判定</button>
+          <button class="ghost" id="copy">複製結果</button>
+          <button class="ghost" id="print">列印</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="dlg" hidden role="dialog" aria-modal="true" aria-label="每一題的判定">
+  <div class="dlgin">
+    <div class="dlgh"><b>每一題的判定</b><button type="button" id="dlgx" aria-label="關閉">✕</button></div>
+    <ol id="detail"></ol>
+  </div>
+</div>
+
+<footer><span class="copy">© 2026 詹宗龍（臺中明道中學）</span></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/*! AI 協作力五級檢測 — © 2026 詹宗龍（臺中明道中學）保留一切權利。 */
+(function(){
+var LV=[null,
+ {t:'查詢者',q:'把 AI 當成會說話的搜尋引擎，一問一答、用完就走。',up:'下指令前先交代脈絡：你是誰、要給誰用、想達成什麼目的、希望什麼格式。',u:'交代任務脈絡',s:['提問前先說「我是○年級老師，要給學生用」','寫清楚想要的格式：條列、表格或字數','附上一個你滿意的範例，請 AI 照著做']},
+ {t:'指揮者',q:'會寫完整的指令，但每次都從零開始說明。',up:'建立「固定說明」：用自訂指令、記憶或專案，讓 AI 長期掌握你的身分、偏好與常用資料。',u:'建立固定說明',s:['把自我介紹與偏好寫進自訂指令或記憶','為常做的工作開一個專案，放入課本、範例與規範','每次修正過的要求，都補回專案說明']},
+ {t:'合作者',q:'AI 已經認識你、手上有資料，是固定的合作夥伴；但每件事仍要你親自開口。',up:'找出最常重複的一項工作，把步驟寫成可一鍵呼叫的範本或技能，再排定時間讓它自動執行。',u:'把例行工作流程化',s:['列出每週、每月重複的工作，挑一件最花時間的','把步驟寫成可一鍵呼叫的範本或技能','設定排程，讓它在固定時間自動完成']},
+ {t:'流程設計者',q:'例行工作已經流程化，AI 依指令或時間就能自己完成。',up:'拆分角色：讓一個 AI 負責產出、另一個負責審查，替流程加上自動品質把關。',u:'拆分產出與審查',s:['替流程加上一個專職審查的 AI 角色','把任務拆成規劃、執行、審查三段，各自負責','只在關鍵節點介入，其餘交給 AI 團隊回報']},
+ {t:'團隊指揮官',q:'你只訂目標與標準，多個 AI 分工規劃、執行、審查，你負責最後決策。',up:'把成功的工作流程寫成文件分享給同事，帶著團隊一起升級。',u:'分享流程、帶人升級',s:['把成功的工作流程寫成文件','分享給同事，帶著團隊一起升級','定期檢視審查標準，持續提升品質']}
+];
+// 每題 5 個選項，依序對應 Lv1～Lv5（顯示時打亂）
+var Q=[
+ {g:'備課',t:'要準備明天的課堂活動，你的第一個動作是？',o:[
+  '問 AI：「有什麼好玩的課堂活動？」',
+  '告訴 AI 年級、人數、時間與目標，並附上一個過去的活動當參考',
+  '打開專門的備課空間，裡面已有課綱與班級資料，直接請它設計',
+  '執行寫好的「備課流程」，自動產出活動、學習單與評量',
+  '交代目標後，由一個 AI 規劃、一個製作、一個檢查，我只審最後版本']},
+ {g:'對話',t:'你和 AI 的對話，多半是什麼樣子？',o:[
+  '短短一兩句，問完就關掉',
+  '一段完整的指令，包含任務、對象與格式要求',
+  '很簡短，因為它早就知道我的身分、風格與常用資料',
+  '一個指令名稱或按鈕，就能跑完一連串固定步驟',
+  '我只說要達成什麼，AI 團隊自己分派工作並回報']},
+ {g:'認識',t:'AI 對你了解多少？',o:[
+  '完全不了解，每次都是陌生人',
+  '只在當次對話中了解，下次得重新說明',
+  '長期了解：我設定了自訂指令、記憶或專案說明',
+  '除了認識我，還保存了我常用的工作流程',
+  '能自己讀取我的資料與工具，主動找出需要的資訊']},
+ {g:'保存',t:'寫得不錯的提示詞，你怎麼保存？',o:[
+  '沒有保存',
+  '存在筆記裡，需要時複製貼上',
+  '放進專案或自訂指令，每次自動帶入',
+  '包裝成可重複呼叫的技能或範本，附帶步驟與規則',
+  '寫成多個 AI 角色的分工說明書']},
+ {g:'例行',t:'每個月都要做的例行工作（如成績統計、通知單），你怎麼處理？',o:[
+  '每次重新想、重新問',
+  '翻出上次的對話，照著改一改',
+  '在專屬空間裡，請它照上次的格式再做一次',
+  '已經設定好自動化，時間到就自己完成',
+  '自動觸發後由多個 AI 接力處理，完成後通知我']},
+ {g:'出錯',t:'AI 出錯或品質不穩時，你會？',o:[
+  '自己動手改，或乾脆不用',
+  '換個說法、多給一些說明再試一次',
+  '把這次學到的要求補進長期設定，避免再犯',
+  '把規則寫進流程，並加上自動檢查步驟',
+  '設一個專職審查的 AI，不合格就退回重做']},
+ {g:'資料',t:'你怎麼讓 AI 參考資料？',o:[
+  '不太提供，只靠它本身的知識',
+  '在對話中貼上文字，或上傳一份檔案',
+  '建立資料庫（課本、範例、規範），每次都能引用',
+  '流程裡內建範本、檢核表與工具程式',
+  '讓 AI 自己連接雲端資料夾、網站與各種工具取用']},
+ {g:'大任務',t:'碰到大型任務（例如籌辦一場校內活動），你會？',o:[
+  '自己規劃，偶爾問 AI 一些零星問題',
+  '請 AI 列出完整計畫，再由我逐項執行',
+  '在專案空間裡跟 AI 分好幾次對話，一步步完成',
+  '把能標準化的部分（通知、表單、統計）交給自動流程',
+  '由 AI 拆解任務、分派給不同 AI 執行，再彙整進度給我']},
+ {g:'離線',t:'你不在電腦前的時候，AI 在做什麼？',o:[
+  '什麼都沒做',
+  '什麼都沒做，等我回來重新開始',
+  '沒有主動做事，但隨時能接續上次的進度',
+  '依照排程，自動完成固定的工作',
+  '持續推進我交辦的長任務，完成後交出成果報告']},
+ {g:'品質',t:'你怎麼確定 AI 的成果可以直接用？',o:[
+  '大致看過，覺得沒問題就用',
+  '自己仔細逐條核對',
+  '給它一份標準清單，請它先自我檢查',
+  '用固定的檢查步驟或程式自動驗證',
+  '由另一個 AI 獨立審查，有疑慮才交給我判斷']}
+];
+var N=Q.length, ans=[], order=[], cur=0, KEY='ai-level-v4';
+var $=function(id){return document.getElementById(id);};
+
+function stairs(el,me){
+  el.innerHTML='';
+  for(var l=1;l<=5;l++){
+    var d=document.createElement('div');
+    d.className='st'+(me&&l===me?' me':'')+(me&&l<me?' pass':'');
+    d.innerHTML='<span class="lv">Lv'+l+'</span><span class="t">'+LV[l].t+'</span><span class="u">升級：'+LV[l].u+'</span>';
+    el.appendChild(d);
+  }
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function show(i){['s0','s1','s2'].forEach(function(s,k){$(s).hidden=k!==i;});fit();}
+// 內容超出可顯示範圍時，整個畫面等比縮小到剛好放得下（最小 0.4 倍，再小就改為捲動）
+function fit(){
+  var m=document.querySelector('main'),sc=['s0','s1','s2'].map($).filter(function(x){return !x.hidden;})[0];
+  if(!sc)return;
+  sc.style.zoom='';m.scrollTop=0;
+  var z=1;
+  for(var i=0;i<10;i++){
+    var over=m.scrollHeight-m.clientHeight;
+    if(over<=1&&m.scrollWidth<=m.clientWidth+1)break;
+    var r=Math.min(m.clientHeight/m.scrollHeight,m.clientWidth/m.scrollWidth);
+    z=Math.max(.4,z*Math.min(r,.98));
+    sc.style.zoom=z;
+    if(z<=.4)break;
+  }
+}
+var fitT,fitW=0,fitH=0;function refit(){clearTimeout(fitT);fitT=setTimeout(fit,30);}
+window.addEventListener('resize',refit);
+if(window.ResizeObserver)new ResizeObserver(function(){var m=document.querySelector('main');if(m.clientWidth!==fitW||m.clientHeight!==fitH){fitW=m.clientWidth;fitH=m.clientHeight;refit();}}).observe(document.querySelector('main'));
+// 內容變動（換題、字型載入）後若又超出，再縮一次
+if(window.ResizeObserver){var ro2=new ResizeObserver(function(en){var m=document.querySelector('main'),t=en[0].target;if(t.hidden||(+t.style.zoom&&+t.style.zoom<=.4))return;if(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1)refit();});['s0','s1','s2'].forEach(function(i){ro2.observe($(i));});}
+window.addEventListener('load',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+
+function render(){
+  var q=Q[cur];
+  $('qtag').textContent='第 '+(cur+1)+' 題・'+q.g;
+  $('qt').textContent=q.t;
+  $('cnt').textContent=(cur+1)+' / '+N;
+  $('pg').style.width=(cur/N*100)+'%';
+  $('prev').style.visibility=cur?'visible':'hidden';
+  setTimeout(fit,0);
+  var box=$('opts');box.innerHTML='';
+  order[cur].forEach(function(lv,k){
+    var b=document.createElement('button');
+    b.className='opt'+(ans[cur]===lv?' sel':'');
+    b.innerHTML='<span class="k">'+(k+1)+'</span><span></span>';
+    b.lastChild.textContent=q.o[lv-1];
+    b.onclick=function(){pick(lv,b);};
+    box.appendChild(b);
+  });
+}
+var busy=false;
+function pick(lv,b){
+  if(busy)return;busy=true;
+  ans[cur]=lv;
+  [].forEach.call($('opts').children,function(x){x.classList.remove('sel');});
+  b.classList.add('sel');
+  setTimeout(function(){busy=false;if(cur<N-1){cur++;render();}else result();},260);
+}
+
+function level(){
+  // 級數＝至少 6 題（60%）已達到的最高級（相當於下中位數）
+  for(var L=5;L>=1;L--){var c=ans.filter(function(a){return a>=L;}).length;if(c>=6)return L;}
+  return 1;
+}
+function result(){
+  $('pg').style.width='100%';
+  var L=level();
+  $('rn').textContent='Lv'+L;
+  $('rt').textContent=LV[L].t;
+  $('rq').textContent=LV[L].q;
+  $('rup').textContent=LV[L].up;
+  var ol2=$('steps');ol2.innerHTML='';
+  LV[L].s.forEach(function(x){var li=document.createElement('li');li.textContent=x;ol2.appendChild(li);});
+  stairs($('stairs1'),L);
+  var dist=$('dist');dist.innerHTML='';
+  for(var l=1;l<=5;l++){
+    var c=ans.filter(function(a){return a===l;}).length;
+    dist.insertAdjacentHTML('beforeend','<div class="dr"><span>Lv'+l+'</span><span class="b"><i style="width:'+(c/N*100)+'%"></i></span><span class="c">'+c+' 題</span></div>');
+  }
+  var ol=$('detail');ol.innerHTML='';
+  Q.forEach(function(q,i){
+    var li=document.createElement('li');
+    li.innerHTML='<b></b><br><span>Lv'+ans[i]+'</span>　';
+    li.firstChild.textContent=q.t;
+    li.appendChild(document.createTextNode(q.o[ans[i]-1]));
+    ol.appendChild(li);
+  });
+  try{localStorage.setItem(KEY,JSON.stringify({ans:ans,at:Date.now()}));}catch(e){}
+  show(2);
+}
+
+function start(){
+  ans=[];cur=0;
+  order=Q.map(function(){return shuffle([1,2,3,4,5]);});
+  render();show(1);
+}
+
+$('go').onclick=start;
+$('again').onclick=start;
+$('prev').onclick=function(){if(cur>0){cur--;render();}};
+$('print').onclick=function(){window.print();};
+$('det').onclick=function(){$('dlg').hidden=false;$('dlgx').focus();};
+$('dlgx').onclick=function(){$('dlg').hidden=true;};
+$('dlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('dlg').hidden=true;});
+$('copy').onclick=function(){
+  var L=level();
+  var txt='我的 AI 協作力：Lv'+L+' '+LV[L].t+'\n'+LV[L].q+'\n升級建議：'+LV[L].up+
+    LV[L].s.map(function(x,i){return '\n'+(i+1)+'. '+x;}).join('')+'\n（AI 協作力五級檢測：'+location.href.split('#')[0]+'）';
+  var done=function(){toast('已複製，可以貼給同學或老師');};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();});else{fallback(txt);done();}
+};
+function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},1800);}
+
+document.addEventListener('keydown',function(e){
+  if($('s1').hidden||e.target.tagName==='INPUT')return;
+  var n=+e.key;if(n>=1&&n<=5){var b=$('opts').children[n-1];if(b)b.click();}
+  else if(e.key==='Backspace'||e.key==='ArrowLeft')$('prev').click();
+});
+stairs($('stairs0'),0);
+fit();
+})();
+</script>
+<!--TQRFULL--><div id="tqrfull" hidden title="點一下關閉"><div class="qrimg"><svg viewBox="0 0 39 39" role="img" aria-label="本網頁 QR code：AI級數檢測"><rect width="39" height="39" fill="#fff"/><path fill="#000" shape-rendering="crispEdges" d="M10 1h1v1h-1zM12 1h1v1h-1zM15 1h4v1h-4zM20 1h4v1h-4zM25 1h1v1h-1zM27 1h3v1h-3zM9 2h1v1h-1zM13 2h1v1h-1zM15 2h3v1h-3zM19 2h3v1h-3zM23 2h3v1h-3zM29 2h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h6v1h-6zM11 4h5v1h-5zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h5v1h-5zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h3v1h-3zM19 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h2v1h-2zM9 6h1v1h-1zM11 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM19 6h3v1h-3zM23 6h1v1h-1zM25 6h1v1h-1zM29 6h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM9 8h2v1h-2zM12 8h1v1h-1zM14 8h1v1h-1zM18 8h4v1h-4zM23 8h1v1h-1zM27 8h1v1h-1zM5 9h4v1h-4zM12 9h4v1h-4zM17 9h1v1h-1zM22 9h2v1h-2zM26 9h3v1h-3zM31 9h2v1h-2zM36 9h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM8 10h2v1h-2zM11 10h3v1h-3zM16 10h1v1h-1zM20 10h2v1h-2zM24 10h2v1h-2zM27 10h2v1h-2zM30 10h1v1h-1zM33 10h1v1h-1zM35 10h1v1h-1zM1 11h3v1h-3zM5 11h1v1h-1zM7 11h1v1h-1zM10 11h2v1h-2zM14 11h2v1h-2zM17 11h1v1h-1zM19 11h3v1h-3zM23 11h2v1h-2zM26 11h5v1h-5zM32 11h1v1h-1zM35 11h1v1h-1zM2 12h1v1h-1zM4 12h3v1h-3zM10 12h3v1h-3zM14 12h2v1h-2zM17 12h2v1h-2zM20 12h2v1h-2zM23 12h3v1h-3zM27 12h2v1h-2zM30 12h1v1h-1zM32 12h1v1h-1zM34 12h4v1h-4zM2 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM20 13h2v1h-2zM24 13h1v1h-1zM28 13h1v1h-1zM30 13h3v1h-3zM35 13h2v1h-2zM1 14h2v1h-2zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h2v1h-2zM17 14h4v1h-4zM25 14h4v1h-4zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM10 15h2v1h-2zM14 15h2v1h-2zM17 15h1v1h-1zM23 15h3v1h-3zM27 15h3v1h-3zM31 15h1v1h-1zM34 15h2v1h-2zM3 16h1v1h-1zM5 16h1v1h-1zM11 16h1v1h-1zM15 16h2v1h-2zM18 16h4v1h-4zM23 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM35 16h3v1h-3zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h4v1h-4zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM23 17h3v1h-3zM30 17h3v1h-3zM34 17h2v1h-2zM37 17h1v1h-1zM1 18h1v1h-1zM3 18h3v1h-3zM8 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM17 18h3v1h-3zM21 18h3v1h-3zM25 18h1v1h-1zM27 18h3v1h-3zM33 18h1v1h-1zM35 18h1v1h-1zM1 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM14 19h1v1h-1zM16 19h2v1h-2zM19 19h1v1h-1zM22 19h2v1h-2zM28 19h5v1h-5zM35 19h1v1h-1zM2 20h2v1h-2zM5 20h2v1h-2zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h3v1h-3zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM27 20h1v1h-1zM30 20h1v1h-1zM32 20h2v1h-2zM35 20h1v1h-1zM3 21h1v1h-1zM7 21h3v1h-3zM11 21h1v1h-1zM17 21h1v1h-1zM28 21h1v1h-1zM30 21h2v1h-2zM35 21h1v1h-1zM1 22h2v1h-2zM5 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM17 22h3v1h-3zM21 22h1v1h-1zM23 22h1v1h-1zM27 22h2v1h-2zM30 22h1v1h-1zM33 22h2v1h-2zM2 23h1v1h-1zM4 23h1v1h-1zM6 23h4v1h-4zM12 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM25 23h5v1h-5zM4 24h3v1h-3zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM18 24h2v1h-2zM24 24h3v1h-3zM29 24h4v1h-4zM35 24h1v1h-1zM2 25h1v1h-1zM4 25h4v1h-4zM9 25h1v1h-1zM12 25h2v1h-2zM15 25h5v1h-5zM22 25h1v1h-1zM25 25h2v1h-2zM28 25h1v1h-1zM30 25h3v1h-3zM35 25h1v1h-1zM37 25h1v1h-1zM1 26h2v1h-2zM4 26h3v1h-3zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM16 26h1v1h-1zM18 26h5v1h-5zM26 26h4v1h-4zM33 26h3v1h-3zM4 27h2v1h-2zM7 27h2v1h-2zM11 27h2v1h-2zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM30 27h1v1h-1zM35 27h2v1h-2zM3 28h1v1h-1zM8 28h2v1h-2zM11 28h2v1h-2zM14 28h5v1h-5zM20 28h4v1h-4zM25 28h1v1h-1zM27 28h2v1h-2zM31 28h3v1h-3zM35 28h1v1h-1zM37 28h1v1h-1zM1 29h5v1h-5zM7 29h2v1h-2zM13 29h4v1h-4zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h4v1h-4zM29 29h5v1h-5zM35 29h2v1h-2zM9 30h2v1h-2zM12 30h3v1h-3zM20 30h2v1h-2zM23 30h2v1h-2zM26 30h1v1h-1zM29 30h1v1h-1zM33 30h2v1h-2zM36 30h1v1h-1zM9 31h1v1h-1zM14 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h2v1h-2zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h3v1h-3zM9 32h6v1h-6zM16 32h4v1h-4zM21 32h2v1h-2zM25 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM9 33h2v1h-2zM12 33h3v1h-3zM16 33h1v1h-1zM20 33h1v1h-1zM23 33h2v1h-2zM29 33h7v1h-7zM10 34h1v1h-1zM13 34h1v1h-1zM18 34h1v1h-1zM20 34h4v1h-4zM25 34h1v1h-1zM27 34h2v1h-2zM31 34h1v1h-1zM34 34h2v1h-2zM12 35h1v1h-1zM15 35h2v1h-2zM19 35h1v1h-1zM22 35h6v1h-6zM29 35h1v1h-1zM31 35h2v1h-2zM34 35h3v1h-3zM11 36h2v1h-2zM16 36h2v1h-2zM22 36h1v1h-1zM24 36h1v1h-1zM27 36h2v1h-2zM30 36h3v1h-3zM34 36h3v1h-3zM12 37h2v1h-2zM16 37h1v1h-1zM18 37h3v1h-3zM25 37h1v1h-1zM27 37h2v1h-2zM30 37h3v1h-3zM35 37h3v1h-3z"/><path fill="#000" fill-rule="evenodd" d="M3.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM33.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM33.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM33.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM3.2 31h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 32h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 33h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><text text-anchor="middle" dominant-baseline="central" font-family='"Microsoft JhengHei","PingFang TC","Noto Sans TC","IansuiHak",sans-serif' font-weight="700" font-size="5.20" fill="#FF0033" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"><tspan x="19.5" y="19.50">AI級數檢測</tspan></text></svg></div><div class="qrft"><div class="qrh">點一下畫面關閉</div><div class="qrc">© 2026 詹宗龍（臺中明道中學）</div></div></div>
+<script>
+(function(){
+var d=document,de=d.documentElement,b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
+function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement;}
+function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var p=r.call(de);return p&&p.then?p:Promise.resolve();}
+function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var p=x.call(d);if(p&&p.catch)p.catch(function(){});}}
+if(fb&&!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
+function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;}
+b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});});
+if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});});
+f.addEventListener('click',close);
+d.addEventListener('keydown',function(e){if(!f.hidden&&e.key==='Escape')close();});
+function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}}
+d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenchange',fsc);
+})();
+</script><!--/TQRFULL-->
+</body>
+</html>
